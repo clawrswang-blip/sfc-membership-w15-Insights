@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SFC Membership Diagnostic Report — Week 15, 2026 | SFC 会员数据诊断报告</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0c14;
+      --surface: #12151f;
+      --card: #1a1e2c;
+      --card-hover: #21263a;
+      --border: #262b3d;
+      --text: #e8eaf0;
+      --text-muted: #7c8196;
+      --accent: #4f8fff;
+      --green: #22c97a;
+      --red: #ef5f5f;
+      --amber: #f0a500;
+      --purple: #9b7ff4;
+      --cyan: #00d4c8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header { margin-bottom: 32px; }
+    .header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    h1 .en { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); margin-top: 2px; letter-spacing: 0; }
+    .badge-report { font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; background: rgba(79,143,255,0.15); color: var(--accent); letter-spacing: 0.5px; }
+    .subtitle { font-size: 13px; color: var(--text-muted); }
+    .subtitle span { margin: 0 6px; color: var(--border); }
+
+    /* VERDICT BAR */
+    .verdict-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+    .verdict-item { padding: 16px 20px; border-radius: 14px; }
+    .verdict-item.main { background: linear-gradient(135deg, rgba(239,95,95,0.15), rgba(240,165,0,0.08)); border: 1px solid rgba(239,95,95,0.25); }
+    .verdict-item.sub { background: var(--surface); border: 1px solid var(--border); }
+    .verdict-item .v-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px; }
+    .verdict-item.main .v-label { color: var(--red); }
+    .verdict-item .v-big { font-size: 20px; font-weight: 700; }
+    .verdict-item.main .v-big { color: var(--red); }
+    .verdict-item .v-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+    .verdict-item .v-sub strong { color: var(--text); font-weight: 600; }
+
+    /* SECTION */
+    .section { margin-bottom: 32px; }
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .section-title::before { content: ''; display: block; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; flex-shrink: 0; }
+    .section-title .zh { color: var(--text); }
+    .section-title .en { font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+
+    /* KPI GRID */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi-card .k-name { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-card .k-name .en { display: block; font-size: 10px; margin-top: 1px; }
+    .kpi-card .k-val { font-size: 22px; font-weight: 700; }
+    .kpi-card .k-delta { font-size: 12px; font-weight: 600; margin-top: 3px; }
+    .kpi-card .k-delta.up { color: var(--green); }
+    .kpi-card .k-delta.down { color: var(--red); }
+    .kpi-card .k-delta.neutral { color: var(--text-muted); }
+
+    /* CHART CARDS */
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .chart-card .cc-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+    .chart-wrap { position: relative; height: 200px; }
+
+    /* INSIGHT BOX */
+    .insight { border-radius: 10px; padding: 12px 16px; font-size: 13px; line-height: 1.7; margin-top: 12px; }
+    .insight.red { background: rgba(239,95,95,0.1); border-left: 3px solid var(--red); color: #f09090; }
+    .insight.amber { background: rgba(240,165,0,0.1); border-left: 3px solid var(--amber); color: #f5c860; }
+    .insight.green { background: rgba(34,201,122,0.1); border-left: 3px solid var(--green); color: #70dfa8; }
+    .insight.blue { background: rgba(79,143,255,0.1); border-left: 3px solid var(--accent); color: #90b8ff; }
+    .insight strong { color: var(--text); font-weight: 600; }
+    .insight .line { display: block; margin: 2px 0; }
+    .insight .line.en { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* CAUSAL CHAIN */
+    .causal-chain { display: flex; flex-direction: column; gap: 0; margin-top: 16px; }
+    .chain-node { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; background: var(--surface); border-radius: 12px; position: relative; }
+    .chain-node:not(:last-child)::after { content: ''; position: absolute; left: 32px; bottom: -10px; width: 2px; height: 10px; background: var(--border); }
+    .chain-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .chain-num.n1 { background: rgba(239,95,95,0.2); color: var(--red); }
+    .chain-num.n2 { background: rgba(240,165,0,0.2); color: var(--amber); }
+    .chain-num.n3 { background: rgba(79,143,255,0.2); color: var(--accent); }
+    .chain-text { font-size: 13px; line-height: 1.6; }
+    .chain-text .ct-title { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .chain-text .ct-title .ct-en { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); margin-top: 1px; }
+    .chain-text .ct-body { color: var(--text-muted); font-size: 13px; }
+
+    /* TABS */
+    .tab-container { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .tab-nav { display: flex; gap: 4px; margin-bottom: 18px; background: var(--surface); border-radius: 12px; padding: 4px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 16px; border: none; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 500; border-radius: 9px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .tab-chart-wrap { position: relative; height: 220px; }
+
+    /* FREQ GRID */
+    .freq-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+    .freq-cell { background: var(--surface); border-radius: 10px; padding: 14px 8px; text-align: center; }
+    .freq-cell .fc-n { font-size: 20px; font-weight: 700; }
+    .freq-cell .fc-l { font-size: 11px; color: var(--text-muted); margin: 4px 0 3px; }
+    .freq-cell .fc-l .en { display: block; font-size: 10px; }
+    .freq-cell .fc-d { font-size: 12px; font-weight: 600; }
+    .freq-cell .fc-d.up { color: var(--green); }
+    .freq-cell .fc-d.down { color: var(--red); }
+    .freq-cell.super { border: 1px solid rgba(239,95,95,0.3); background: rgba(239,95,95,0.05); }
+    .freq-cell.super .fc-n { color: var(--red); }
+
+    /* CATEGORY GRID */
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+    .cat-item { background: var(--surface); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .cat-item .ci-name { font-size: 13px; color: var(--text-muted); }
+    .cat-item .ci-name .en { display: block; font-size: 10px; color: var(--text-muted); opacity: 0.7; }
+    .cat-item .ci-both { font-size: 12px; color: var(--text-muted); text-align: center; }
+    .cat-item .ci-val { font-size: 14px; font-weight: 700; text-align: right; }
+    .cat-item .ci-d { font-size: 11px; font-weight: 600; text-align: right; margin-top: 2px; }
+    .cat-item .ci-d.up { color: var(--green); }
+    .cat-item .ci-d.down { color: var(--red); }
+
+    /* DEEP INSIGHT */
+    .deep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .deep-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .deep-card .dc-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; line-height: 1.4; }
+    .deep-card .dc-title .dc-num { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
+    .deep-card .dc-body { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+    .deep-card .dc-body em { color: var(--text); font-style: normal; font-weight: 600; }
+    .deep-card .dc-body .hl-red { color: var(--red); font-weight: 600; }
+    .deep-card .dc-body .hl-green { color: var(--green); font-weight: 600; }
+    .deep-card .dc-body .hl-amber { color: var(--amber); font-weight: 600; }
+    .deep-card .dc-body .hl-blue { color: var(--accent); font-weight: 600; }
+    .deep-card .dc-body .en-text { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* CTA */
+    .cta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .cta-card { background: var(--card); border-radius: 16px; padding: 22px; border: 1px solid var(--border); }
+    .cta-pri { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .cta-pri.p1 { color: var(--red); }
+    .cta-pri.p2 { color: var(--amber); }
+    .cta-pri.p3 { color: var(--accent); }
+    .cta-num { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+    .cta-pri.p1 .cta-num { background: rgba(239,95,95,0.2); }
+    .cta-pri.p2 .cta-num { background: rgba(240,165,0,0.2); }
+    .cta-pri.p3 .cta-num { background: rgba(79,143,255,0.2); }
+    .cta-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; line-height: 1.3; }
+    .cta-title .en { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
+    .cta-body { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+    .cta-body strong { color: var(--text); font-weight: 600; }
+    .cta-body .en { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .cta-body ul { margin: 8px 0 8px 16px; }
+    .cta-body ul li { margin: 4px 0; }
+    .cta-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .cta-tag { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px; }
+    .cta-tag.deadline { background: rgba(239,95,95,0.15); color: var(--red); }
+    .cta-tag.owner { background: rgba(79,143,255,0.15); color: var(--accent); }
+    .cta-tag.kpi { background: rgba(34,201,122,0.15); color: var(--green); }
+    .cta-action { margin-top: 14px; padding: 10px 14px; background: rgba(255,255,255,0.04); border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-muted); border-left: 3px solid var(--border); }
+
+    /* FOOTER */
+    .footer { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+    @media (max-width: 768px) {
+      .verdict-bar { grid-template-columns: 1fr 1fr; }
+      .freq-row { grid-template-columns: repeat(3, 1fr); }
+      .chart-grid { grid-template-columns: 1fr; }
+      .cta-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .verdict-bar { grid-template-columns: 1fr; }
+      .freq-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<div class="header">
+  <div class="header-top">
+    <h1>
+      SFC 会员数据诊断报告
+      <span class="en">SFC Membership Diagnostic Report</span>
+    </h1>
+    <span class="badge-report">WEEK 15 · 2026</span>
+  </div>
+  <p class="subtitle">分析周期：2026年4月7日 – 4月13日 &nbsp;<span>|</span>&nbsp; Week 15, Apr 7–13, 2026 &nbsp;<span>|</span>&nbsp; All Stores &nbsp;<span>|</span>&nbsp; Generated: 2026-04-13</p>
+</div>
+
+<!-- ══════════════ VERDICT ══════════════ -->
+<div class="verdict-bar">
+  <div class="verdict-item main">
+    <div class="v-label">⚠️ Core Finding · 核心发现</div>
+    <div class="v-big">Volume problem, not price · 量的崩溃，不是价的衰退</div>
+    <div class="v-sub">票数 -8.79%，但客单价几乎不变（<strong>+0.99%</strong>）。本质：访次在崩塌，不是在萎缩消费升级。<br><span class="en">Ticket volume collapsed -8.79% while avg ticket barely moved (+0.99%). Root cause: visit frequency is collapsing, not spend-per-visit.</span></div>
+  </div>
+  <div class="verdict-item sub">
+    <div class="v-label">🔴 Most Critical · 最危险数字</div>
+    <div class="v-big" style="color:var(--red)">$1-6 Small Ticket · $1-6 小单</div>
+    <div class="v-sub"><strong>-42.78%</strong> （367→210 tickets/wk）<br><span class="en">Root cause: new member registrations down -49.45%</span></div>
+  </div>
+  <div class="verdict-item sub">
+    <div class="v-label">⚠️ Loyalty Warning · 忠诚度预警</div>
+    <div class="v-big" style="color:var(--amber)">5+ Visits/Week · 5+次/周</div>
+    <div class="v-sub"><strong>-7.3%</strong>（178→165 members）<br><span class="en">Only declining frequency group</span></div>
+  </div>
+  <div class="verdict-item sub">
+    <div class="v-label">🟢 Only Good News · 唯一好消息</div>
+    <div class="v-big" style="color:var(--green)">Mid-tier Stable · 中间档稳固</div>
+    <div class="v-sub">1.85x 客单优势稳定<br><span class="en">1.85x member/non-member ticket ratio held</span></div>
+  </div>
+</div>
+
+<!-- ══════════════ CAUSAL CHAIN ══════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="zh">因果链分析</span>
+    <span class="en">Causal Chain — How the Decline Spread</span>
+  </div>
+  <div class="causal-chain">
+    <div class="chain-node">
+      <div class="chain-num n1">①</div>
+      <div class="chain-text">
+        <div class="ct-title">
+          新会员注册腰斩（-49.45%）→ $1-6 小单崩塌（-42.78%）
+          <span class="ct-en">New member registrations halve → $1-6 small ticket collapse</span>
+        </div>
+        <div class="ct-body">
+          <strong>核心根因修正：</strong>$1-6 小单萎缩的主要推动力是新会员注册量环比 -49.45%（本周仅 501 人）。新会员是 $1-6 小单的最大来源——注册后首购通常是低客单的"试探性购买"（一瓶水、一包零食）。新会员注册腰斩，直接截断了最小客单档的增量来源。这不是"老会员在减少消费"，而是"新会员进不来"。每周 157 张小票的消失，根源是获客漏斗的入口在收窄。
+          <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">
+          <strong>Root cause correction:</strong> The $1-6 collapse is primarily driven by new member registrations dropping -49.45% (only 501 this week). New members are the largest source of $1-6 purchases — their first purchase is typically a low-ticket "test buy" (a drink, a snack). This isn't "existing members spending less" — it's "new members not entering." The root of 157 lost tickets/week is a narrowing acquisition funnel.
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="chain-node">
+      <div class="chain-num n2">②</div>
+      <div class="chain-text">
+        <div class="ct-title">
+          ≤2 SKU 购买组同步下跌（-15.13%）
+          <span class="ct-en">≤2 SKU purchase group fell in sync (-15.13%)</span>
+        </div>
+        <div class="ct-body">
+          ≤2 SKU 和 $1-6 小单是同一批人：低频、低客单、低决策成本的"顺手买"用户。两者同时崩塌，指向同一个结论：低门槛购买行为正在整体消失。
+          <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">≤2 SKU and $1-6 are the same cohort: low-frequency, low-ticket, low-commitment "impulse buyers." Both collapsing simultaneously points to one conclusion: low-barrier purchasing is disappearing wholesale.</span>
+        </div>
+      </div>
+    </div>
+    <div class="chain-node">
+      <div class="chain-num n3">③</div>
+      <div class="chain-text">
+        <div class="ct-title">
+          5+次/周超级用户减少（-7.3%）— 最被忽视的预警
+          <span class="ct-en">5+ visits/week super-users declining (-7.3%) — most overlooked warning</span>
+        </div>
+        <div class="ct-body">
+          所有频次组都在涨，只有 5+ 次在跌。这群人是最高价值用户，每周来 5 次以上，贡献不成比例的票数和销售额。他们流失意味着最高忠诚度用户正在撤退——不是因为没有需求，而是因为某种原因不再选择 Sungiven。
+          <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">All frequency groups grew; only 5+ visits declined. These are the highest-value members — 5+ visits/week, disproportionate ticket and revenue contribution. Their departure signals the most loyal cohort is retreating, not from lack of need, but because something changed about how they perceive Sungiven.</span>
+        </div>
+      </div>
+    </div>
+    <div class="chain-node">
+      <div class="chain-num n1">④</div>
+      <div class="chain-text">
+        <div class="ct-title">
+          活跃会员数下跌（-5.44%）→ 票数下跌（-8.79%）
+          <span class="ct-en">Active members fell (-5.44%) → Ticket volume fell (-8.79%)</span>
+        </div>
+        <div class="ct-body">
+          活跃会员从 ~14,698 跌至 13,898（-800人）。1-4 次购买者全部在涨，但 5+ 次在跌。结构矛盾说明：不是整体会员在减少，而是高频会员在向低频迁移，或者直接流失。
+          <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">Active members fell from ~14,698 to 13,898 (-800). All 1-4 visit groups grew, but 5+ declined. The structural contradiction tells us: members aren't disappearing en masse — high-frequency members are downgrading or churning outright.</span>
+        </div>
+      </div>
+    </div>
+    <div class="chain-node">
+      <div class="chain-num n2">⑤</div>
+      <div class="chain-text">
+        <div class="ct-title">
+          客单价微升（+0.99%）掩盖了总量崩塌
+          <span class="ct-en">Slight ticket increase (+0.99%) masks volume collapse</span>
+        </div>
+        <div class="ct-body">
+          高频用户减少后，留下来的人倾向于单次多买，所以客单价微升。但 $60+ 档的 Revenue% 仍占 51.73%，说明高客单用户相对稳定。真正在萎缩的是小额多次的购买模式。
+          <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">As high-frequency users depart, survivors compensate by spending more per visit — hence the slight ticket increase. But $60+ still represents 51.73% of revenue, indicating high-ticket members are stable. What's truly collapsing is the "small ticket, frequent visit" model.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ KEY METRICS ══════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="zh">核心指标</span>
+    <span class="en">Key Metrics</span>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="k-name">活跃会员数 <span class="en">Active Members</span></div>
+      <div class="k-val">13,898</div>
+      <div class="k-delta down">↓ 5.44% WoW</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-name">会员票数占比 <span class="en">Member Ticket %</span></div>
+      <div class="k-val">42.62%</div>
+      <div class="k-delta down">↓ 8.79% WoW</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-name">会员销售额占比 <span class="en">Member Revenue %</span></div>
+      <div class="k-val">57.86%</div>
+      <div class="k-delta down">↓ 7.87% WoW</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-name">会员平均客单价 <span class="en">Member Avg Ticket</span></div>
+      <div class="k-val">$42.68</div>
+      <div class="k-delta up">↑ 0.99% WoW</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-name">会员 vs 非会员客单倍数 <span class="en">Member vs Non-Member Ratio</span></div>
+      <div class="k-val">1.85x</div>
+      <div class="k-delta neutral">Stable · 稳定</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-name">本周新增会员 <span class="en">New Members This Week</span></div>
+      <div class="k-val" style="color:var(--amber)">501</div>
+      <div class="k-delta down">↓ 49.45% WoW</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-name">会员平均 SKU 数 <span class="en">Member Avg SKU/Ticket</span></div>
+      <div class="k-val">7.63</div>
+      <div class="k-delta neutral">vs Non-Member: 4.14</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-name">总会员数 <span class="en">Total Members</span></div>
+      <div class="k-val">58,704</div>
+      <div class="k-delta neutral">2026 Goal: 100,000 (58.7%)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ CHARTS ══════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="zh">数据可视化</span>
+    <span class="en">Data Visualization</span>
+  </div>
+  <div class="chart-grid">
+
+    <div class="chart-card">
+      <div class="cc-title">客单价分层 — 票数对比（上周 vs 上上周）<br>Ticket Tier — Ticket Volume (Last Week vs Two Weeks Ago)</div>
+      <div class="chart-wrap"><canvas id="tierChart"></canvas></div>
+      <div class="insight red">
+        <strong>🔴 $1-6 小单：-42.78%</strong>（367→210张）<span class="en">— largest single-tier collapse in the report</span><br>
+        <strong>🟢 $12-18 唯一低档正增长：+0.68%</strong> <span class="en">— only growing low tier; upgrade target</span><br>
+        <strong>🟡 $60+：-6.92% 票数，但 Revenue% 仍占 51.73%</strong> <span class="en">— high-ticket users stable in value, not volume</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cc-title">SKU 购买深度对比（上周 vs 上上周）<br>SKU Purchase Depth (Last Week vs Two Weeks Ago)</div>
+      <div class="chart-wrap"><canvas id="skuRangeChart"></canvas></div>
+      <div class="insight amber">
+        <strong>≤2 SKU 跌幅最深（-15.13%）</strong> <span class="en">— correlates with $1-6 small ticket collapse</span><br>
+        ≥10 SKU 仅跌 -5.43% <span class="en">— high-depth buyers relatively resilient</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cc-title">周购买频次对比（本周 vs 上周）<br>Weekly Purchase Frequency (This Week vs Last Week)</div>
+      <div class="freq-row">
+        <div class="freq-cell">
+          <div class="fc-n">9,247</div>
+          <div class="fc-l">1次/周 <span class="en">1×/wk</span></div>
+          <div class="fc-d up">+5.07%</div>
+        </div>
+        <div class="freq-cell">
+          <div class="fc-n">2,656</div>
+          <div class="fc-l">2次/周 <span class="en">2×/wk</span></div>
+          <div class="fc-d up">+1.76%</div>
+        </div>
+        <div class="freq-cell">
+          <div class="fc-n">838</div>
+          <div class="fc-l">3次/周 <span class="en">3×/wk</span></div>
+          <div class="fc-d up">+6.08%</div>
+        </div>
+        <div class="freq-cell">
+          <div class="fc-n">281</div>
+          <div class="fc-l">4次/周 <span class="en">4×/wk</span></div>
+          <div class="fc-d up">+11.95%</div>
+        </div>
+        <div class="freq-cell super">
+          <div class="fc-n">165</div>
+          <div class="fc-l">5+次/周 <span class="en">5+×/wk</span></div>
+          <div class="fc-d down">-7.30%</div>
+        </div>
+      </div>
+      <div class="insight red">
+        <strong>唯一负增长频次组：5+次/周（-7.3%）</strong> <span class="en">— the only declining frequency cohort</span><br>
+        1-4次全部在涨，但5+次独自下跌，说明最高忠诚度用户在撤退。
+        <span class="en">While 1-4× groups all grew, 5+× alone declined — super-user attrition is real.</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cc-title">4周购买频次对比（本期 vs 上期）<br>4-Week Purchase Frequency (Current vs Prior Period)</div>
+      <div class="chart-wrap"><canvas id="freq4wChart"></canvas></div>
+      <div class="insight amber">
+        "4周仅来1次" 占最大基数（10,408人），且仍在增长（+2.82%）。<br>
+        <span class="en">"Once per 4 weeks" is the largest cohort (10,408) and still growing (+2.82%).</span><br>
+        <strong>增速最快：1-1.5次/周（+12.11%）</strong> <span class="en">— fastest growing: 1-1.5×/wk (+12.11%)</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cc-title">品类渗透率 — 按消费目的（本周 vs 上周）<br>Category Penetration by Purchase Purpose (This vs Last Week)</div>
+      <div class="chart-wrap"><canvas id="purposeChart"></canvas></div>
+      <div class="insight amber">
+        <strong>即食品（Buy for Eating）↓2.63%</strong> <span class="en">— eat-in categories contracting</span><br>
+        <strong>烹饪食材↑3.17%</strong> <span class="en">— cooking ingredients growing</span><br>
+        消费者在把"到店即食"需求转移到"回家做饭"——结构性场景迁移，非季节波动。
+        <span class="en">Structural scene migration from "grab-and-go" to "weekly stock-up" — not seasonal.</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="cc-title">品类渗透率 — 按品类类型（本周 vs 上周）<br>Category Penetration by Type (This vs Last Week)</div>
+      <div class="chart-wrap"><canvas id="catTypeChart"></canvas></div>
+      <div class="insight green">
+        <strong>RTE 即食类↑4.19%（增速最快）</strong> <span class="en">— fastest growing category</span><br>
+        <strong>蛋白质↑2.7%</strong> <span class="en">— protein growing strongly</span><br>
+        Produce↓1.19% 主因是水果下跌，蔬菜本身在涨。<br>
+        <span class="en">Produce↓1.19% driven by fruit decline; vegetables themselves grew.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ DEEP INSIGHTS ══════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="zh">深度洞察</span>
+    <span class="en">Deep Insights</span>
+  </div>
+  <div class="deep-grid">
+
+    <div class="deep-card">
+      <div class="dc-title">
+        <div class="dc-num" style="background:rgba(239,95,95,0.2);color:var(--red)">01</div>
+        新会员腰斩 → 小单崩塌 → 入口行为被摧毁
+        <span class="en" style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px">New member registrations halve → Small ticket collapse → Entry-point behavior destroyed</span>
+      </div>
+      <div class="dc-body">
+        $1-6 小单和 ≤2 SKU 同时崩塌的根因是<span class="hl-red">新会员注册量环比 -49.45%</span>。新会员首购是$1-6小单的最大来源——注册后的试探性购买（一瓶水、一包零食）构成了最小客单档的主体。
+        <span class="en-text">The root cause of the $1-6 and ≤2 SKU collapse is <span class="hl-red">new member registrations down -49.45% WoW</span>. First purchases by new members — a drink, a snack — are the primary source of $1-6 tickets. New registrations drying up means the pipeline for low-ticket acquisition is blocked.</span>
+        <br><br>
+        新会员进不来 = <span class="hl-red">最小客单档的增量来源被切断</span>。这不是老会员消费降级，是获客漏斗入口在收窄。
+        <span class="en-text">No new members entering = <span class="hl-red">the incremental source for the smallest ticket tier is cut off</span>. This is not existing members downtrading — it's an acquisition funnel collapse.</span>
+        <br><br>
+        <strong>每周157张小票的消失，是获客问题，不是留存问题。</strong>
+        <span class="en-text"><strong>157 lost small tickets/week is an acquisition problem, not a retention problem.</strong></span>
+      </div>
+    </div>
+
+    <div class="deep-card">
+      <div class="dc-title">
+        <div class="dc-num" style="background:rgba(240,165,0,0.2);color:var(--amber)">02</div>
+        场景迁移：到店即食 → 周末囤货
+        <span class="en" style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px">Scene migration: Grab-and-go → Weekend stock-up</span>
+      </div>
+      <div class="dc-body">
+        水果<span class="hl-red">↓3.12%</span>、零食<span class="hl-red">↓2.40%</span>（到店即食），蔬菜<span class="hl-green">↑2.61%</span>、肉类<span class="hl-green">↑1.44%</span>（回家做饭）。这是<span class="hl-amber">消费者到店目的在系统性改变</span>。
+        <span class="en-text">Fruit <span class="hl-red">↓3.12%</span>, snacks <span class="hl-red">↓2.40%</span> (eat-in) vs vegetables <span class="hl-green">↑2.61%</span>, meat <span class="hl-green">↑1.44%</span> (cook-at-home). This is a <span class="hl-amber">systematic shift in why customers visit</span>.</span>
+        <br><br>
+        过去：路过进来买水果零食，顺手带其他 → 高频低客单<br>
+        <span class="en-text">Before: passing by, grabbing fruit/snacks, adding other items → high frequency, low ticket</span><br>
+        现在：周末专门来一次，买够一周蔬菜肉类 → 低频高客单
+        <span class="en-text">Now: dedicated weekend trip, stocking up for the week → low frequency, high ticket</span>
+        <br><br>
+        <strong>Sungiven 依赖高频人流带动即食品和冲动购买。周末囤货模式会减少到店次数，降低即食品被顺手带走的概率。</strong>
+        <span class="en-text"><strong>Sungiven relies on high foot traffic to drive impulse purchases. The stock-up model reduces visit frequency and the probability of spontaneous grab-and-go sales.</strong></span>
+      </div>
+    </div>
+
+    <div class="deep-card">
+      <div class="dc-title">
+        <div class="dc-num" style="background:rgba(239,95,95,0.2);color:var(--red)">03</div>
+        超级用户流失：最被低估的危机
+        <span class="en" style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px">Super-user churn: The most underestimated crisis</span>
+      </div>
+      <div class="dc-body">
+        5+次/周从 178 跌到 165（-7.3%）。这群人年均到店 260+ 次，贡献不成比例的票数和销售额。<span class="hl-red">在1-4次全部在涨时5+次独自下跌</span>——这不是整体人流问题，是超级用户在有意识地撤退。
+        <span class="en-text">5+ visits/week fell from 178 to 165 (-7.3%). These members visit 260+ times/year and contribute disproportionate tickets and revenue. <span class="hl-red">While 1-4× groups all grew, 5+× alone declined</span> — this is not a foot traffic issue; super-users are actively reducing visits.</span>
+        <br><br>
+        可能原因：竞争对手分流？服务下降？陈列/缺货问题？需求饱和？
+        <span class="en-text">Possible causes: competitor diversion? service decline? layout/out-of-stock issues? demand saturation?</span>
+        <br><br>
+        <strong>超级用户流失有滞后效应——本周流失，6-12个月后才能感受到 revenue 缺口。</strong>
+        <span class="en-text"><strong>Super-user churn has a lag effect — revenue gap won't be fully felt for 6-12 months.</strong></span>
+      </div>
+    </div>
+
+    <div class="deep-card">
+      <div class="dc-title">
+        <div class="dc-num" style="background:rgba(34,201,122,0.2);color:var(--green)">04</div>
+        中间档在扩大：消费升级的正面信号
+        <span class="en" style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px">Mid-tiers expanding: Positive signal of spend upgrade</span>
+      </div>
+      <div class="dc-body">
+        <span class="hl-green">$30-36、$36-42、$42-48 三个中间档票数/占比全部在涨</span>——本周为数不多的好消息。
+        <span class="en-text"><span class="hl-green">$30-36, $36-42, $42-48 all grew in both ticket count and share</span> — one of the few positive signals this week.</span>
+        <br><br>
+        $36-42：Member% 7.05%→7.51%，Revenue% 6.14%→6.53%（双升）。<br>
+        $42-48：票数完全持平（833→833），整体下跌中的难得稳定点。
+        <span class="en-text">$36-42: Member% 7.05%→7.51%, Revenue% 6.14%→6.53% (both up). $42-48: flat at 833 tickets — a rare stable point amid broad decline.</span>
+        <br><br>
+        <strong>防御型囤货模式：来少了但单次买够。留下来的会员客单价质量在提高——留存率健康的信号。</strong>
+        <span class="en-text"><strong>Defensive stock-up pattern: fewer visits, bigger baskets. Retained members are spending smarter — a healthy retention signal.</strong></span>
+      </div>
+    </div>
+
+    <div class="deep-card">
+      <div class="dc-title">
+        <div class="dc-num" style="background:rgba(79,143,255,0.2);color:var(--accent)">05</div>
+        非会员在相对走强：会员护城河在收窄
+        <span class="en" style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px">Non-members strengthening relatively: Membership moat narrowing</span>
+      </div>
+      <div class="dc-body">
+        会员票数占比从 ~46.74% 跌至 42.62%。意味着<span class="hl-blue">非会员的相对占比在提高</span>。
+        <span class="en-text">Member ticket share fell from ~46.74% to 42.62%, meaning <span class="hl-blue">non-members are gaining relative share</span>.</span>
+        <br><br>
+        两种可能：<br>
+        A）整体到店都在跌，非会员跌得更少 → <span class="hl-amber">会员粘性在相对恶化</span><br>
+        B）非会员到店在增长，会员在萎缩 → <span class="hl-blue">自然人流在增加，但会员体系没接住新流量</span>
+        <span class="en-text">Two possibilities:<br>A) Total traffic down, non-members down less → <span class="hl-amber">member loyalty eroding relatively</span><br>B) Non-members growing, members shrinking → <span class="hl-blue">organic traffic increasing but membership program isn't capturing it</span></span>
+        <br><br>
+        <strong>本周最需要的数据：非会员票数。两种情况的治疗方向完全相反。</strong>
+        <span class="en-text"><strong>Most needed data this week: non-member ticket volume. The treatment for these two scenarios is completely different.</strong></span>
+      </div>
+    </div>
+
+    <div class="deep-card">
+      <div class="dc-title">
+        <div class="dc-num" style="background:rgba(155,127,244,0.2);color:var(--purple)">06</div>
+        新增会员剪刀差：长期健康风险
+        <span class="en" style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px">New member scissors gap: Long-term health risk</span>
+      </div>
+      <div class="dc-body">
+        本周新增 501 人，环比 -49.45%。注意：501 仍高于周均 476。<span class="hl-blue">但本周 501 新增 vs 本周 ~800 活跃会员流失</span>——新增还没形成购买习惯就被流失抵消。
+        <span class="en-text">501 new this week, -49.45% WoW. Note: 501 is still above the weekly avg of 476. <span class="hl-blue">But 501 new vs ~800 active member losses this week</span> — new acquisitions haven't formed purchasing habits before being offset by churn.</span>
+        <br><br>
+        如果这种剪刀差持续，<span class="hl-red">总会员数会在某个节点停止增长甚至负增长</span>，100,000 年度目标实现概率大幅下降。
+        <span class="en-text">If this scissors pattern persists, <span class="hl-red">total members will stall or decline at some point</span>, and the 100,000 annual goal probability drops significantly.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ CATEGORY DETAILS ══════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="zh">品类详情</span>
+    <span class="en">Category Details</span>
+  </div>
+  <div class="tab-container">
+
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="cooking">烹饪食材 <span class="en">Cooking</span></button>
+      <button class="tab-btn" data-tab="eating">即食品 <span class="en">Eat-In</span></button>
+      <button class="tab-btn" data-tab="stocking">囤货用品 <span class="en">Stock-Up</span></button>
+    </div>
+
+    <!-- Cooking -->
+    <div class="tab-panel active" id="panel-cooking">
+      <div class="tab-chart-wrap"><canvas id="cookingChart"></canvas></div>
+      <div class="cat-grid">
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">蔬菜 Vegetable<span class="en">Vegetable</span></div>
+            <div class="ci-both">66.89% · 64.28% LW</div>
+          </div>
+          <div><div class="ci-val">+2.61%</div><div class="ci-d up">↑渗透率升 Rising</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">肉类 Meat<span class="en">Meat</span></div>
+            <div class="ci-both">42.59% · 41.15% LW</div>
+          </div>
+          <div><div class="ci-val">+1.44%</div><div class="ci-d up">↑渗透率升 Rising</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">植物蛋白 Plant Protein<span class="en">Plant Protein</span></div>
+            <div class="ci-both">25.15% · 25.10% LW</div>
+          </div>
+          <div><div class="ci-val">+0.05%</div><div class="ci-d up">↑ 持平 Flat</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">蛋类 Eggs<span class="en">Eggs</span></div>
+            <div class="ci-both">14.06% · 13.22% LW</div>
+          </div>
+          <div><div class="ci-val">+0.84%</div><div class="ci-d up">↑渗透率升 Rising</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">热食即食 RTE-Hot<span class="en">RTE Hot</span></div>
+            <div class="ci-both">9.41% · 8.70% LW</div>
+          </div>
+          <div><div class="ci-val">+0.71%</div><div class="ci-d up">↑渗透率升 Rising</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">RTC 半成品菜<span class="en">RTC</span></div>
+            <div class="ci-both">18.72% · 19.06% LW</div>
+          </div>
+          <div><div class="ci-val">-0.34%</div><div class="ci-d down">↓渗透率降 Falling</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">活鲜/冰鲜 Fresh Seafood<span class="en">Fresh Seafood</span></div>
+            <div class="ci-both">11.78% · 12.28% LW</div>
+          </div>
+          <div><div class="ci-val">-0.50%</div><div class="ci-d down">↓渗透率降 Falling</div></div>
+        </div>
+      </div>
+      <div class="insight green" style="margin-top:14px">
+        ✅ <strong>蔬菜（+2.61%）和肉类（+1.44%）</strong>是烹饪食材增长主驱动力。<br>
+        🔴 <strong>活鲜海鲜（-0.50%）</strong>：对新鲜度要求最高，下跌反映消费者对"到店买活鲜"频次在降低。<br>
+        🔴 <strong>RTC半成品菜（-0.34%）</strong>：消费者在减少"快速解决"的购买，转向"精心准备"。<br>
+        <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">
+        ✅ Vegetables (+2.61%) and meat (+1.44%) drove cooking category growth.<br>
+        🔴 Fresh seafood (-0.50%): highest freshness sensitivity; decline reflects fewer "buy fresh on visit" trips.<br>
+        🔴 RTC/half-dishes (-0.34%): consumers reducing "quick meal" purchases in favor of deliberate cooking.
+        </span>
+      </div>
+    </div>
+
+    <!-- Eating -->
+    <div class="tab-panel" id="panel-eating">
+      <div class="tab-chart-wrap"><canvas id="eatingChart"></canvas></div>
+      <div class="cat-grid">
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">水果 Fruit<span class="en">Fruit</span></div>
+            <div class="ci-both">59.51% · 62.63% LW</div>
+          </div>
+          <div><div class="ci-val">-3.12%</div><div class="ci-d down">↓ 最大跌幅 Largest drop</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">零食 Snacks<span class="en">Snacks</span></div>
+            <div class="ci-both">29.47% · 31.87% LW</div>
+          </div>
+          <div><div class="ci-val">-2.40%</div><div class="ci-d down">↓ 第二跌幅 2nd largest</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">水饮 Beverage<span class="en">Beverage</span></div>
+            <div class="ci-both">19.53% · 20.59% LW</div>
+          </div>
+          <div><div class="ci-val">-1.06%</div><div class="ci-d down">↓ 渗透率降 Falling</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">烘焙 Bakery<span class="en">Bakery</span></div>
+            <div class="ci-both">27.78% · 26.49% LW</div>
+          </div>
+          <div><div class="ci-val">+1.29%</div><div class="ci-d up">↑ 逆势增长 Growing against trend</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">冷食沙拉 RTE-Cold<span class="en">RTE Cold/Salad</span></div>
+            <div class="ci-both">22.83% · 21.96% LW</div>
+          </div>
+          <div><div class="ci-val">+0.87%</div><div class="ci-d up">↑ 逆势增长 Growing against trend</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">乳制品 Dairy<span class="en">Dairy</span></div>
+            <div class="ci-both">15.68% · 15.62% LW</div>
+          </div>
+          <div><div class="ci-val">+0.06%</div><div class="ci-d up">↑ 持平 Flat</div></div>
+        </div>
+      </div>
+      <div class="insight red" style="margin-top:14px">
+        🔴 <strong>水果（-3.12%）和零食（-2.40%）</strong>是即食品下跌主因——"到店顺手买马上吃"行为的代表品类。<br>
+        🟢 <strong>烘焙（+1.29%）和冷食沙拉（+0.87%）在逆势增长</strong>——消费者对精致、健康即食品仍有需求，只是传统甜零食和水果在被优化。<br>
+        <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">
+        🔴 Fruit (-3.12%) and snacks (-2.40%) drove the eat-in category decline — the signature "grab-and-go" categories.<br>
+        🟢 Bakery (+1.29%) and RTE cold/salad (+0.87%) grew against the trend — demand for premium, healthy eat-in options is resilient.
+        </span>
+      </div>
+    </div>
+
+    <!-- Stocking -->
+    <div class="tab-panel" id="panel-stocking">
+      <div class="tab-chart-wrap"><canvas id="stockingChart"></canvas></div>
+      <div class="cat-grid">
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">冷冻食品 Frozen<span class="en">Frozen</span></div>
+            <div class="ci-both">24.19% · 24.27% LW</div>
+          </div>
+          <div><div class="ci-val">-0.08%</div><div class="ci-d down">↓ 几乎持平 Nearly flat</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">调味品 Condiments<span class="en">Condiments</span></div>
+            <div class="ci-both">20.87% · 21.10% LW</div>
+          </div>
+          <div><div class="ci-val">-0.23%</div><div class="ci-d down">↓ 轻微下跌 Slight drop</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">米面粮油 Grain&Oil<span class="en">Grain & Oil</span></div>
+            <div class="ci-both">18.54% · 18.45% LW</div>
+          </div>
+          <div><div class="ci-val">+0.09%</div><div class="ci-d up">↑ 轻微上升 Slight rise</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">辅料/干货 Auxiliary<span class="en">Auxiliary / Dry</span></div>
+            <div class="ci-both">17.65% · 16.86% LW</div>
+          </div>
+          <div><div class="ci-val">+0.79%</div><div class="ci-d up">↑ 渗透率升 Rising</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">冷冻海鲜 Frozen Seafood<span class="en">Frozen Seafood</span></div>
+            <div class="ci-both">14.06% · 15.34% LW</div>
+          </div>
+          <div><div class="ci-val">-1.28%</div><div class="ci-d down">↓ 渗透率降 Falling</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">非食品/日用品 Non-Food<span class="en">Non-Food</span></div>
+            <div class="ci-both">10.53% · 10.28% LW</div>
+          </div>
+          <div><div class="ci-val">+0.25%</div><div class="ci-d up">↑ 轻微上升 Slight rise</div></div>
+        </div>
+        <div class="cat-item">
+          <div>
+            <div class="ci-name">鲜花 Floral<span class="en">Floral</span></div>
+            <div class="ci-both">2.54% · 3.14% LW</div>
+          </div>
+          <div><div class="ci-val" style="color:var(--red)">-19.11%</div><div class="ci-d down">↓ 断崖暴跌 Steep drop</div></div>
+        </div>
+      </div>
+      <div class="insight amber" style="margin-top:14px">
+        ⚠️ <strong>鲜花 -19.11%</strong>——非刚需品类，消费收缩时第一个被砍。<br>
+        🔴 <strong>冷冻海鲜 -1.28%</strong>：与活鲜（-0.50%）联动，蛋白质消费者在整体减少海鲜购买。<br>
+        🟢 <strong>米面粮油（+0.09%）和辅料干货（+0.79%）</strong>在上升——刚需型囤货保持稳定。<br>
+        <span class="en" style="display:block;margin-top:4px;font-size:12px;color:var(--text-muted)">
+        ⚠️ Floral -19.11% — non-essential category, first cut when spending tightens.<br>
+        🔴 Frozen seafood -1.28%: correlated with fresh seafood (-0.50%), protein consumers reducing seafood overall.<br>
+        🟢 Grain&oil (+0.09%) and auxiliary/dry goods (+0.79%) rising — essential stock-up stable.
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ CTA ══════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="zh">本周 Action Items — 5件必做事</span>
+    <span class="en">This Week's Action Items — 5 Must-Do Actions</span>
+  </div>
+  <div class="cta-grid">
+
+    <!-- CTA 1 -->
+    <div class="cta-card">
+      <div class="cta-pri p1">
+        <div class="cta-num">1</div>
+        🔴 Priority 1 — 本周必须启动 / Must start this week
+      </div>
+      <div class="cta-title">
+        诊断新会员注册腰斩原因，重建获客漏斗
+        <span class="en">Diagnose new member registration collapse; rebuild acquisition funnel</span>
+      </div>
+      <div class="cta-body">
+        <strong>新会员注册 -49.45% 是 $1-6 小单崩塌的根因。</strong>不是老会员在减少消费，是新会员进不来。本周必须先诊断清楚，再对症下药。
+        <span class="en"><strong>New member registrations -49.45% is the root cause of the $1-6 small ticket collapse.</strong> Existing members aren't spending less — new ones aren't entering. Diagnose first, then treat.</span>
+        <ul>
+          <li>拉取本周 vs 上周的<span class="hl-blue">新会员注册渠道明细</span>（线下地推/线上裂变/门店注册/老带新）</li>
+          <li><span class="en-text">Pull <span class="hl-blue">new member registration channel breakdown</span> for this vs last week (offline promo / online referral / in-store / existing member referral)</span></li>
+          <li>确认是否有<span class="hl-amber">注册流程障碍</span>（系统故障？店员引导断档？）</li>
+          <li><span class="en-text">Check for <span class="hl-amber">registration process friction</span> (system issues? staff guidance gaps?)</span></li>
+          <li>对比上周是否有<span class="hl-blue">促销活动停了</span>，导致渠道动力消失</li>
+          <li><span class="en-text">Check if a <span class="hl-blue">promotion or campaign stopped</span> last week, killing channel momentum</span></li>
+        </ul>
+        <strong>如果找不到操作问题：</strong>立即启动新会员专项激励——首单满$10减$3，或新会员专属 SKU 礼包。<br>
+        <span class="en"><strong>If no operational issue found:</strong> immediately launch new member activation — first purchase $10 off $3, or new member exclusive SKU bundle.</span>
+      </div>
+      <div class="cta-meta">
+        <span class="cta-tag deadline">Deadline: This week / 本周内完成诊断</span>
+        <span class="cta-tag owner">Owner: 会员运营 / Member Ops</span>
+        <span class="cta-tag kpi">KPI: 新增注册量回到 800+/周</span>
+      </div>
+      <div class="cta-action">→ 拉取注册渠道数据 + 检查注册流程日志</div>
+    </div>
+
+    <!-- CTA 2 -->
+    <div class="cta-card">
+      <div class="cta-pri p1">
+        <div class="cta-num">2</div>
+        🔴 Priority 1 — 本周必须启动 / Must start this week
+      </div>
+      <div class="cta-title">
+        5+次/周超级用户专项召回行动
+        <span class="en">5+ visits/week Super-User Recall Campaign</span>
+      </div>
+      <div class="cta-body">
+        5+次用户从 178→165（-13人），是<span class="hl-red">唯一一个负增长频次组</span>。在1-4次全部在涨时独自下跌——这不是自然波动，是预警信号。
+        <span class="en">5+ visit members fell from 178 to 165 (-13), the <span class="hl-red">only declining frequency group</span>. While 1-4× groups all grew, this cohort alone declined — this is a warning signal, not noise.</span>
+        <ul>
+          <li>拉出上周 5+ 次用户（165人）名单，匹配其购买记录</li>
+          <li><span class="en-text">Pull the 165-member 5+ visit list and match purchase records</span></li>
+          <li>对比仍在 5+ 次的用户 vs 已流失到 4 次的用户，分析<span class="hl-amber">购买结构差异</span></li>
+          <li><span class="en-text">Compare still-5+ vs dropped-to-4 members; identify <span class="hl-amber">structural purchase differences</span></span></li>
+          <li>给165人发送专属优惠：<em>双倍积分 或 满$50减$5</em></li>
+          <li><span class="en-text">Send exclusive offer to all 165: <em>2× points or $5 off $50</em></span></li>
+        </ul>
+        <strong>超级用户流失有 6-12 个月的滞后效应。</strong>现在召回成本远低于以后重新获客。
+        <span class="en"><strong>Super-user churn has a 6-12 month revenue lag.</strong> Recall now costs far less than reacquisition later.</span>
+      </div>
+      <div class="cta-meta">
+        <span class="cta-tag deadline">Deadline: Contact 165 members this week / 本周触达165人</span>
+        <span class="cta-tag owner">Owner: 会员运营 / Member Ops</span>
+        <span class="cta-tag kpi">KPI: 5+次用户数回到 178+ next week</span>
+      </div>
+      <div class="cta-action">→ 拉5+次用户名单 + 分析流失用户 vs 留存用户结构差异</div>
+    </div>
+
+    <!-- CTA 3 -->
+    <div class="cta-card">
+      <div class="cta-pri p2">
+        <div class="cta-num">3</div>
+        🟡 Priority 2 — 本周确认 / Confirm this week
+      </div>
+      <div class="cta-title">
+        对称获取非会员数据，判断是会员问题还是整体问题
+        <span class="en">Get non-member data: member-specific or market-wide problem?</span>
+      </div>
+      <div class="cta-body">
+        会员票数占比从 ~46.74%→42.62%，但没有非会员数据，无法判断：
+        <span class="en">Member ticket share fell ~46.74%→42.62%, but without non-member data we can't determine:</span>
+        <ul>
+          <li><strong>情况A：整体到店量都在跌</strong> → 外部因素（天气/季节/竞争/消费意愿）→ 对策：促销+季节性营销</li>
+          <li><span class="en-text"><strong>Scenario A: Total traffic down</strong> → external (weather/season/competition/sentiment) → treat with promotions + seasonal marketing</span></li>
+          <li><strong>情况B：会员在相对走弱，非会员稳定或增长</strong> → 内部问题（会员权益感知下降？）→ 对策：强化会员价值传递</li>
+          <li><span class="en-text"><strong>Scenario B: Member-specific decline, non-members stable/growing</strong> → internal issue (membership value perception?) → treat with membership value reinforcement</span></li>
+        </ul>
+        <strong>两种情况的治疗方向完全相反。在拿到非会员数据之前，所有干预措施都是在猜方向。</strong>
+        <span class="en"><strong>Treatment for these two scenarios is completely opposite. All interventions before getting non-member data are guesses.</strong></span>
+      </div>
+      <div class="cta-meta">
+        <span class="cta-tag deadline">Deadline: Get data this week / 本周拿到数据</span>
+        <span class="cta-tag owner">Owner: 数据团队 / Data Team</span>
+        <span class="cta-tag kpi">KPI: Confirm scenario A or B / 确认情况A或B</span>
+      </div>
+      <div class="cta-action">→ 调取上周非会员票数+销售额，与会员数据做对称对比</div>
+    </div>
+
+    <!-- CTA 4 -->
+    <div class="cta-card">
+      <div class="cta-pri p2">
+        <div class="cta-num">4</div>
+        🟡 Priority 2 — 本周规划，下周执行 / Design this week, execute next
+      </div>
+      <div class="cta-title">
+        新会员"首单升级"计划 — 阻止小单萎缩蔓延
+        <span class="en">New Member "First Purchase Upgrade" — Stop Small Ticket Erosion</span>
+      </div>
+      <div class="cta-body">
+        新会员注册腰斩 → 最小客单档增量被切断。需要在获客漏斗修复之前，先用营销手段稳住小单基本盘：
+        <span class="en">New member registrations halved → smallest ticket tier pipeline cut. While the acquisition funnel is being fixed, use marketing to stabilize the small-ticket base:</span>
+        <ul>
+          <li>新会员首单：<strong>满$12减$3</strong>（让$1-6用户升级到$12-18档临界点）</li>
+          <li><span class="en-text">New member first purchase: <strong>$3 off $12</strong> (upgrades $1-6 buyers to the $12-18 threshold)</span></li>
+          <li>收银台/出口放提示卡："再加X元减$3"，在决策路径上催化升档</li>
+          <li><span class="en-text">Add prompts at checkout/exit: "Add X more for $3 off" — catalyze upgrade at decision point</span></li>
+          <li>把水果/零食/饮料放在动线末端，确保必经之路经过这些品类</li>
+          <li><span class="en-text">Position fruit/snacks/beverages at the end of the store path, ensuring these categories are on the way to checkout</span></li>
+        </ul>
+        <strong>升档逻辑：</strong>$1-6 用户只需+6元就能达到$12档。<strong>客单价提升幅度远大于折扣成本。</strong>
+        <span class="en"><strong>Upgrade math:</strong> $1-6 users need only +$6 to reach $12. <strong>Ticket lift far exceeds discount cost.</strong></span>
+      </div>
+      <div class="cta-meta">
+        <span class="cta-tag deadline">Deadline: Design this week / 本周设计，下周执行</span>
+        <span class="cta-tag owner">Owner: 品类团队 + 运营 / Category + Ops</span>
+        <span class="cta-tag kpi">KPI: $12-18档票数占比 +1pp in 2 weeks</span>
+      </div>
+      <div class="cta-action">→ 确认方案，计算ROI，对齐运营团队排期</div>
+    </div>
+
+    <!-- CTA 5 -->
+    <div class="cta-card">
+      <div class="cta-pri p3">
+        <div class="cta-num">5</div>
+        🔵 Priority 3 — 本周启动规划 / Start planning this week
+      </div>
+      <div class="cta-title">
+        借势"回家做饭"场景迁移 — 推出"一周食谱"专区
+        <span class="en">Ride the "Cook at Home" Migration — Launch "Weekly Meal Plan" Zone</span>
+      </div>
+      <div class="cta-body">
+        蔬菜+2.61%、肉类+1.44%（回家做饭）vs 水果-3.12%、零食-2.40%（到店即食）。<strong>这是结构性迁移，不是短期波动</strong>——应该主动接住，不是被动跟随。
+        <span class="en">Vegetables +2.61%, meat +1.44% (cook-at-home) vs fruit -3.12%, snacks -2.40% (grab-and-go). <strong>This is structural migration, not seasonal fluctuation</strong> — actively capture it, don't passively follow it.</span>
+        <ul>
+          <li>每周推出"<strong>5天家常菜</strong>"组合：蔬菜+肉类+调料+米面，一站式购齐</li>
+          <li><span class="en-text">Weekly "<strong>5-Day Home Cook</strong>" bundle: vegetables + meat + condiments + grain, one-stop shop</span></li>
+          <li>蔬菜/肉类区放 <strong>recipe card</strong>（食谱小卡），扫码看做法——把"买产品"升级为"买解决方案"</li>
+          <li><span class="en-text">Place <strong>recipe cards</strong> at veg/meat zones — upgrade from "buying products" to "buying solutions"</span></li>
+          <li>沙拉+烘焙逆势增长 → 扩大这两类，放在显眼位置接住从水果转移过来的需求</li>
+          <li><span class="en-text">Salad + bakery growing against trend → expand and prominently position to capture demand shifting from fruit</span></li>
+        </ul>
+        <strong>战略逻辑：</strong>如果 Sungiven 能从"生鲜超市"升级为"家庭饮食方案提供者"，客单价和粘性都会提升，直接推动中间档（$30-48）扩容。
+        <span class="en"><strong>Strategic logic:</strong> If Sungiven upgrades from "fresh supermarket" to "family meal solution provider," ticket size and stickiness both improve, directly expanding the mid-tier ($30-48).</span>
+      </div>
+      <div class="cta-meta">
+        <span class="cta-tag deadline">Deadline: Confirm zone plan this week / 本周确定专区方案</span>
+        <span class="cta-tag owner">Owner: 品类规划 + 市场 / Category + Marketing</span>
+        <span class="cta-tag kpi">KPI: Mid-tier ticket share +1pp in 4 weeks / 中间档占比+1pp（4周后）</span>
+      </div>
+      <div class="cta-action">→ 与品类团队对齐，规划"食谱专区"的SKU组合和陈放位置</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<div class="footer">
+  SFC Membership Dashboard · Week 15, 2026 · Luna Analytics v1.4<br>
+  数据来源：Membership Data Insights for week 15 year 26.pdf · 分析日期：2026-04-13<br>
+  Data Source: Membership Data Insights for week 15 year 26.pdf · Analysis Date: 2026-04-13<br>
+  ⚠️ 本报告基于 PDF 报表数据，部分为推算值；建议获取原始 CSV 进行精确交叉分析<br>
+  ⚠️ Based on PDF report data, partial figures are estimates; recommend raw CSV for precise cross-analysis
+</div>
+
+<script>
+// Charts
+const C = { red: '#ef5f5f', green: '#22c97a', blue: '#4f8fff', amber: '#f0a500', muted: '#7c8196', purple: '#9b7ff4', cyan: '#00d4c8' };
+Chart.defaults.color = C.muted;
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+const dg = op => `rgba(232,234,240,${op})`;
+
+new Chart(document.getElementById('tierChart'), {
+  type: 'bar',
+  data: {
+    labels: ['$1-6','$6-12','$12-18','$18-24','$24-30','$30-36','$36-42','$42-48','$48-54','$54-60','>$60'],
+    datasets: [
+      { label: '2WA / 上上周', data: [367,1207,1777,1663,1395,1189,982,833,676,531,3307], backgroundColor: C.muted+'44', borderRadius: 4 },
+      { label: 'LW / 上周', data: [210,1012,1789,1529,1375,1161,989,833,666,528,3078], backgroundColor: C.red+'bb', borderRadius: 4 },
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 12 } } }, scales: { y: { grid: { color: dg(0.07) }, ticks: { callback: v => v.toLocaleString() } }, x: { grid: { display: false } } } }
+});
+
+new Chart(document.getElementById('skuRangeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['≤2 SKU','2-4 SKU','5-6 SKU','7-9 SKU','≥10 SKU'],
+    datasets: [
+      { label: '2WA / 上上周', data: [1950,3157,2504,2438,3887], backgroundColor: C.muted+'55', borderRadius: 6 },
+      { label: 'LW / 上周', data: [1655,3047,2416,2377,3676], backgroundColor: C.red+'bb', borderRadius: 6 },
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { y: { grid: { color: dg(0.07) } } } }
+});
+
+new Chart(document.getElementById('freq4wChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1-1.5×/wk','1.5-2×/wk','2×/wk','2+×/wk','1×/2wks','1×/3wks','1×/4wks'],
+    datasets: [
+      { label: 'This 4Wks / 本期4周', data: [2481,641,425,943,2232,9588,10408], backgroundColor: C.blue+'cc', borderRadius: 6 },
+      { label: 'Last 4Wks / 上期4周', data: [2213,583,370,934,2179,9130,10123], backgroundColor: C.muted+'33', borderRadius: 6 },
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { y: { grid: { color: dg(0.07) } } } }
+});
+
+new Chart(document.getElementById('purposeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Cooking\n烹饪食材','Eating\n即食品','Stocking\n囤货用品','Floral\n鲜花'],
+    datasets: [
+      { label: 'This Wk / 本周', data: [84.74,84.30,59.66,2.54], backgroundColor: [C.green+'cc',C.red+'aa',C.amber+'cc',C.purple+'cc'], borderRadius: 6 },
+      { label: 'Last Wk / 上周', data: [82.14,86.58,58.83,3.14], backgroundColor: [C.green+'33',C.red+'33',C.amber+'33',C.purple+'33'], borderRadius: 6 },
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { x: { max: 100, grid: { color: dg(0.07) }, ticks: { callback: v => v + '%' } } } }
+});
+
+new Chart(document.getElementById('catTypeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Produce\n生鲜','Grocery\n杂货','Protein\n蛋白质','RTE\n即食'],
+    datasets: [
+      { label: 'This Wk / 本周', data: [82.32,69.61,68.83,44.71], backgroundColor: [C.green+'cc',C.amber+'cc',C.purple+'cc',C.blue+'cc'], borderRadius: 6 },
+      { label: 'Last Wk / 上周', data: [83.31,69.94,67.02,42.91], backgroundColor: [C.green+'33',C.amber+'33',C.purple+'33',C.blue+'33'], borderRadius: 6 },
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { x: { max: 100, grid: { color: dg(0.07) }, ticks: { callback: v => v + '%' } } } }
+});
+
+new Chart(document.getElementById('cookingChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Veg\n蔬菜','Meat\n肉类','Plant\n蛋白','RTC\n半成','Eggs\n蛋类','Seafood\n活鲜','RTE-Hot\n热食'],
+    datasets: [
+      { label: 'This Wk / 本周', data: [66.89,42.59,25.15,18.72,14.06,11.78,9.41], backgroundColor: C.green+'cc', borderRadius: 6 },
+      { label: 'Last Wk / 上周', data: [64.28,41.15,25.10,19.06,13.22,12.28,8.70], backgroundColor: C.green+'33', borderRadius: 6 },
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { x: { max: 100, grid: { color: dg(0.07) }, ticks: { callback: v => v + '%' } } } }
+});
+
+new Chart(document.getElementById('eatingChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Fruit\n水果','Snacks\n零食','Bakery\n烘焙','RTE-Cold\n冷食','Beverage\n水饮','Dairy\n乳制品'],
+    datasets: [
+      { label: 'This Wk / 本周', data: [59.51,29.47,27.78,22.83,19.53,15.68], backgroundColor: C.red+'aa', borderRadius: 6 },
+      { label: 'Last Wk / 上周', data: [62.63,31.87,26.49,21.96,20.59,15.62], backgroundColor: C.red+'33', borderRadius: 6 },
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { x: { max: 100, grid: { color: dg(0.07) }, ticks: { callback: v => v + '%' } } } }
+});
+
+new Chart(document.getElementById('stockingChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Frozen\n冷冻','Condiments\n调味','Grain&Oil\n粮油','Auxiliary\n干货','F.Seafood\n冻海鲜','Non-Food\n日用品','Floral\n鲜花'],
+    datasets: [
+      { label: 'This Wk / 本周', data: [24.19,20.87,18.54,17.65,14.06,10.53,2.54], backgroundColor: [C.amber+'cc',C.amber+'cc',C.amber+'cc',C.amber+'cc',C.amber+'99',C.amber+'99',C.red+'99'], borderRadius: 6 },
+      { label: 'Last Wk / 上周', data: [24.27,21.10,18.45,16.86,15.34,10.28,3.14], backgroundColor: [C.amber+'33',C.amber+'33',C.amber+'33',C.amber+'33',C.amber+'22',C.amber+'22',C.red+'22'], borderRadius: 6 },
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { x: { max: 30, grid: { color: dg(0.07) }, ticks: { callback: v => v + '%' } } } }
+});
+
+// Tab logic
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const tabName = this.getAttribute('data-tab');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + tabName).classList.add('active');
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
